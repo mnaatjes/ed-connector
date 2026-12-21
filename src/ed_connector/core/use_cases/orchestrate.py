@@ -61,6 +61,7 @@ class SubmitProviderEventUseCase:
 
         return self._transport.post(
             policy.base_url,
+            provider=policy.provider.value,
             json=envelope,
             headers=headers or None,
             timeout=policy.default_timeout,
@@ -105,6 +106,7 @@ class GetProviderQueryUseCase:
         if json is not None:
             raw = self._transport.post(
                 url,
+                provider=policy.provider.value,
                 json=json,
                 headers=headers or None,
                 params=params,
@@ -113,6 +115,7 @@ class GetProviderQueryUseCase:
         else:
             raw = self._transport.get(
                 url,
+                provider=policy.provider.value,
                 headers=headers or None,
                 params=params,
                 timeout=policy.default_timeout,
@@ -123,7 +126,11 @@ class GetProviderQueryUseCase:
             poll_url = f"{policy.base_url.rstrip('/')}/results/{job_id}"
             completed = False
             for _ in range(self._max_poll_attempts):
-                raw = self._transport.get(poll_url, timeout=policy.default_timeout)
+                raw = self._transport.get(
+                    poll_url,
+                    provider=policy.provider.value,
+                    timeout=policy.default_timeout,
+                )
                 if raw.get("status") != "queued":
                     completed = True
                     break
@@ -141,6 +148,6 @@ class ProcessSpoolDrainUseCase:
     def __init__(self, *, transport: RemoteTransportPort) -> None:
         self._transport = transport
 
-    def drain_spool(self, batch_size: int = 50) -> int:
+    def drain_spool(self, batch_size: int = 50, *, provider: str | None = None) -> int:
         """Drain up to `batch_size` spooled requests."""
-        return self._transport.drain_spool(batch_size=batch_size)
+        return self._transport.drain_spool(batch_size=batch_size, provider=provider)

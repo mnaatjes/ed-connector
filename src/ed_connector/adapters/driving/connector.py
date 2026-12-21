@@ -64,9 +64,9 @@ class EdConnector:
             poll=poll,
         )
 
-    def drain_spool(self, batch_size: int = 50) -> int:
+    def drain_spool(self, batch_size: int = 50, *, provider: str | None = None) -> int:
         """Flush buffered offline requests."""
-        return self._spooler.drain_spool(batch_size=batch_size)
+        return self._spooler.drain_spool(batch_size=batch_size, provider=provider)
 
     def supported_providers(self) -> tuple[ProviderId, ...]:
         """Return registered third-party providers."""

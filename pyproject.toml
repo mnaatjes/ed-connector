@@ -28,6 +28,10 @@ dev = [
 "ruff>=0.7.3",
 "mypy>=1.13.0",
 "pre-commit>=4.0.0",
+"jsonschema>=4.23.0",
+]
+validation = [
+"jsonschema>=4.23.0",
 ]
 
 [tool.ruff]
@@ -39,6 +43,7 @@ select = ["E", "F", "W", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 
 [tool.bumpversion]
 current_version = "0.1.0"
