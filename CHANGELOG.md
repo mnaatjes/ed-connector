@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-21
+
 ### Added
 
 - Implemented per-provider isolated `TransportClient` / `AsyncTransportClient` pools wired with each `ProviderPolicy`'s `RateLimitConfig` and `RetryConfig` ([ADR 0002](architecture/adr/0002_per_provider_clients_async_facade_and_contract_validation.md), [SDD 002](architecture/designs/0002_connector_v020_sdd.md), `#2`).
