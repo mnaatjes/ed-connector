@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Implemented per-provider isolated `TransportClient` / `AsyncTransportClient` pools wired with each `ProviderPolicy`'s `RateLimitConfig` and `RetryConfig` ([ADR 0002](architecture/adr/0002_per_provider_clients_async_facade_and_contract_validation.md), [SDD 002](architecture/designs/0002_connector_v020_sdd.md), `#2`).
+- Implemented `AsyncEdConnector` (`dispatch_async`, `query_async`, `drain_spool_async`, `aclose`) and `create_async_connector()`, plus `OAuthRefreshCredentialAdapter` for Frontier CAPI bearer token refresh (`#2`).
+- Added optional `JsonSchemaValidatorAdapter` (`ed-connector[validation]`), Draft-07 contract tests (`tests/contract/test_envelope_contracts.py`), and live read-only Spansh smoke script (`scripts/smoke_spansh_query.py`) (`#2`).
+
 ## [0.1.0] - 2026-12-21
 
 ### Added
