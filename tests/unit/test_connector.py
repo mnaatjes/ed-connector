@@ -25,17 +25,27 @@ class _FakeTransport:
         self,
         url: str,
         *,
+        provider: str = "",
         headers: Mapping[str, str] | None = None,
         params: Mapping[str, Any] | None = None,
         timeout: float | None = None,
     ) -> dict[str, Any]:
-        self.calls.append({"method": "GET", "url": url, "headers": headers, "params": params})
+        self.calls.append(
+            {
+                "method": "GET",
+                "provider": provider,
+                "url": url,
+                "headers": headers,
+                "params": params,
+            }
+        )
         return self._responses.pop(0) if len(self._responses) > 1 else self._responses[0]
 
     def post(
         self,
         url: str,
         *,
+        provider: str = "",
         json: Any = None,
         headers: Mapping[str, str] | None = None,
         params: Mapping[str, Any] | None = None,
@@ -43,11 +53,18 @@ class _FakeTransport:
         buffered: bool = False,
     ) -> dict[str, Any]:
         self.calls.append(
-            {"method": "POST", "url": url, "json": json, "headers": headers, "buffered": buffered}
+            {
+                "method": "POST",
+                "provider": provider,
+                "url": url,
+                "json": json,
+                "headers": headers,
+                "buffered": buffered,
+            }
         )
         return self._responses.pop(0) if len(self._responses) > 1 else self._responses[0]
 
-    def drain_spool(self, batch_size: int = 50) -> int:
+    def drain_spool(self, batch_size: int = 50, *, provider: str | None = None) -> int:
         self.drained = batch_size
         return 3
 
@@ -58,6 +75,9 @@ class _FakeCreds:
 
     def get_credentials(self, provider: str) -> dict[str, str]:
         return dict(self._data.get(provider, {}))
+
+    def refresh_credentials(self, provider: str) -> dict[str, str]:
+        return self.get_credentials(provider)
 
 
 def test_eddn_dispatch_translates_wraps_and_validates() -> None:

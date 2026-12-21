@@ -4,20 +4,21 @@ Third-party *Elite Dangerous* API orchestration and connector client (`EDDN`, `I
 
 ## 1. Runtime Facade (`src/ed_connector/`)
 
-* **Import:** `from ed_connector import ConnectorError, ConnectorTimeoutError, ConnectorValidationError, EdConnector, ProviderId, ProviderPolicy, UnknownProviderError, create_connector`
-* **Instantiate:** `connector = create_connector(validate_contracts=False, software_name="ed-connector", software_version="0.1.0")`
+* **Import:** `from ed_connector import AsyncEdConnector, ConnectorError, ConnectorTimeoutError, ConnectorValidationError, EdConnector, JsonSchemaValidatorAdapter, OAuthRefreshCredentialAdapter, ProviderId, ProviderPolicy, UnknownProviderError, create_async_connector, create_connector`
+* **Instantiate:** `connector = create_connector()` (sync) or `async with create_async_connector() as connector:` (async); per-provider `RateLimitConfig` & `RetryConfig` are isolated per `ProviderId`.
 * **Methods:**
-  * `connector.dispatch(source: Any, provider: str, endpoint: str, *, buffered: bool = False, validate: bool = False) -> dict[str, Any]` — translates via `ed-translator.to_vendor()`, wraps provider wire envelope (`EDDN` `$schemaRef`/`header`/`message`, `Inara` `header`/`events[]`), optionally validates via `SchemaValidatorPort`, and dispatches via `ed-transport`.
-  * `connector.query(provider: str, endpoint: str, *, path: str = "", params: dict[str, Any] | None = None, json: Any = None, poll: bool = True) -> dict[str, Any]` — queries via `ed-transport`, polls Spansh `/results/<job>` up to bounded attempts (`ConnectorTimeoutError` on timeout), and translates via `ed-translator.from_vendor()`.
-  * `connector.drain_spool(batch_size: int = 50) -> int` — flushes offline buffered requests.
-  * `connector.supported_providers() -> tuple[ProviderId, ...]` — returns `(EDDN, INARA, SPANSH, EDSM, CAPI)`.
+  * `dispatch` / `dispatch_async(source, provider, endpoint, *, buffered=False, validate=False) -> dict[str, Any]`
+  * `query` / `query_async(provider, endpoint, *, path="", params=None, json=None, poll=True) -> dict[str, Any]`
+  * `drain_spool` / `drain_spool_async(batch_size=50, *, provider=None) -> int`
+  * `supported_providers() -> tuple[ProviderId, ...]` — returns `(EDDN, INARA, SPANSH, EDSM, CAPI)`.
 
-## 2. Environment Credentials (`EnvCredentialStoreAdapter`)
+## 2. Environment Credentials & Scripts
 
 * **EDDN:** `ED_EDDN_UPLOADER_ID`
 * **Inara:** `ED_INARA_API_KEY`, `ED_INARA_COMMANDER`
-* **Frontier CAPI:** `ED_CAPI_TOKEN`
+* **Frontier CAPI:** `ED_CAPI_TOKEN`, `ED_CAPI_REFRESH_TOKEN` (`OAuthRefreshCredentialAdapter`)
 * **EDSM:** `ED_EDSM_API_KEY`
+* **Live Read-Only Smoke Probe:** `uv run python scripts/smoke_spansh_query.py`
 
 ## 3. Verification & Quality Gates
 

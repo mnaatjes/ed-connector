@@ -17,12 +17,13 @@ class TranslatorPort(DrivenPort, Protocol):
 
 @runtime_checkable
 class RemoteTransportPort(DrivenPort, Protocol):
-    """Port wrapping `ed-transport` resilient remote dispatch and offline spooling."""
+    """Synchronous port wrapping `ed-transport` resilient remote dispatch and spooling."""
 
     def get(
         self,
         url: str,
         *,
+        provider: str = "",
         headers: dict[str, str] | None = None,
         params: dict[str, Any] | None = None,
         timeout: float | None = None,
@@ -32,6 +33,7 @@ class RemoteTransportPort(DrivenPort, Protocol):
         self,
         url: str,
         *,
+        provider: str = "",
         json: Any = None,
         headers: dict[str, str] | None = None,
         params: dict[str, Any] | None = None,
@@ -39,14 +41,51 @@ class RemoteTransportPort(DrivenPort, Protocol):
         buffered: bool = False,
     ) -> dict[str, Any]: ...
 
-    def drain_spool(self, batch_size: int = 50) -> int: ...
+    def drain_spool(self, batch_size: int = 50, *, provider: str | None = None) -> int: ...
+
+
+@runtime_checkable
+class AsyncRemoteTransportPort(DrivenPort, Protocol):
+    """Asynchronous port wrapping `ed-transport` async remote dispatch and spooling."""
+
+    async def get_async(
+        self,
+        url: str,
+        *,
+        provider: str = "",
+        headers: dict[str, str] | None = None,
+        params: dict[str, Any] | None = None,
+        timeout: float | None = None,
+    ) -> dict[str, Any]: ...
+
+    async def post_async(
+        self,
+        url: str,
+        *,
+        provider: str = "",
+        json: Any = None,
+        headers: dict[str, str] | None = None,
+        params: dict[str, Any] | None = None,
+        timeout: float | None = None,
+        buffered: bool = False,
+    ) -> dict[str, Any]: ...
+
+    async def drain_spool_async(
+        self,
+        batch_size: int = 50,
+        *,
+        provider: str | None = None,
+    ) -> int: ...
+
+    async def aclose(self) -> None: ...
 
 
 @runtime_checkable
 class CredentialStorePort(DrivenPort, Protocol):
-    """Port supplying provider-specific API keys and OAuth2 bearer tokens."""
+    """Port supplying and refreshing provider API keys and OAuth2 bearer tokens."""
 
     def get_credentials(self, provider: str) -> dict[str, str]: ...
+    def refresh_credentials(self, provider: str) -> dict[str, str]: ...
 
 
 @runtime_checkable
