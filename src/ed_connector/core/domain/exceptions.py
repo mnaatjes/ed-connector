@@ -13,3 +13,19 @@ class DomainValidationError(DomainError):
 
 class HealthCheckFailedError(DomainError):
     """Raised when an assertive operational health check fails."""
+
+
+class ConnectorError(DomainError):
+    """Base error for third-party provider orchestration failures."""
+
+
+class UnknownProviderError(ConnectorError, DomainError):
+    """Raised when an unregistered provider or endpoint is requested."""
+
+
+class ConnectorValidationError(ConnectorError, DomainError):
+    """Raised when an assembled wire envelope fails schema or contract validation."""
+
+
+class ConnectorTimeoutError(ConnectorError, DomainError):
+    """Raised when async job polling exceeds configured attempts or timeout."""

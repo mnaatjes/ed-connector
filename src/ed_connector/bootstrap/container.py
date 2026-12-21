@@ -2,20 +2,42 @@
 
 from __future__ import annotations
 
+from ..adapters.driven.fleet_adapters import (
+    EdTranslatorAdapter,
+    EdTransportAdapter,
+    EnvCredentialStoreAdapter,
+    EnvelopeContractValidatorAdapter,
+    NoopSchemaValidatorAdapter,
+)
 from ..adapters.driven.system_probe import OsSystemProbeAdapter
 from ..adapters.driving.cli_health import CliHealthAdapter
+from ..adapters.driving.connector import EdConnector
+from ..core.domain.envelope import EnvelopeBuilder
+from ..core.ports.driven.connector_ports import (
+    CredentialStorePort,
+    RemoteTransportPort,
+    SchemaValidatorPort,
+    TranslatorPort,
+)
 from ..core.ports.driven.probe_port import SystemProbePort
+from ..core.ports.driving.connector_port import (
+    DispatchProviderEventPort,
+    DrainConnectorSpoolPort,
+    QueryProviderPort,
+)
 from ..core.ports.driving.health_port import GetHealthPort
 from ..core.use_cases.check_health import CheckHealthUseCase
+from ..core.use_cases.orchestrate import (
+    GetProviderQueryUseCase,
+    ProcessSpoolDrainUseCase,
+    SubmitProviderEventUseCase,
+)
 
 
 class Container:
-    """Dependency injection container and composition root.
+    """Dependency injection container and composition root."""
 
-    Wires concrete adapters to use cases and enforces interface contracts.
-    """
-
-    def __init__(self, service_name: str = "health-service") -> None:
+    def __init__(self, service_name: str = "ed-connector") -> None:
         self.service_name = service_name
 
     def build_system_probe(self) -> SystemProbePort:
@@ -35,3 +57,68 @@ class Container:
         """Instantiates driving adapter with injected use case."""
         use_case = self.build_health_use_case()
         return CliHealthAdapter(health_service=use_case)
+
+    def build_connector(
+        self,
+        *,
+        translator: TranslatorPort | None = None,
+        transport: RemoteTransportPort | None = None,
+        credentials: CredentialStorePort | None = None,
+        validator: SchemaValidatorPort | None = None,
+        validate_contracts: bool = False,
+        software_name: str = "ed-connector",
+        software_version: str = "0.1.0",
+    ) -> EdConnector:
+        """Wires driven adapters and use cases into the public EdConnector facade."""
+        tr = translator or EdTranslatorAdapter()
+        http = transport or EdTransportAdapter()
+        creds = credentials or EnvCredentialStoreAdapter()
+        val: SchemaValidatorPort = validator or (
+            EnvelopeContractValidatorAdapter()
+            if validate_contracts
+            else NoopSchemaValidatorAdapter()
+        )
+        envelopes = EnvelopeBuilder(
+            software_name=software_name,
+            software_version=software_version,
+        )
+
+        dispatcher = SubmitProviderEventUseCase(
+            translator=tr,
+            transport=http,
+            credentials=creds,
+            validator=val,
+            envelope_builder=envelopes,
+        )
+        querier = GetProviderQueryUseCase(
+            translator=tr,
+            transport=http,
+            credentials=creds,
+        )
+        spooler = ProcessSpoolDrainUseCase(transport=http)
+        assert isinstance(dispatcher, DispatchProviderEventPort)
+        assert isinstance(querier, QueryProviderPort)
+        assert isinstance(spooler, DrainConnectorSpoolPort)
+        return EdConnector(dispatcher=dispatcher, querier=querier, spooler=spooler)
+
+
+def create_connector(
+    *,
+    translator: TranslatorPort | None = None,
+    transport: RemoteTransportPort | None = None,
+    credentials: CredentialStorePort | None = None,
+    validator: SchemaValidatorPort | None = None,
+    validate_contracts: bool = False,
+    software_name: str = "ed-connector",
+    software_version: str = "0.1.0",
+) -> EdConnector:
+    """Create a production-wired `EdConnector` facade."""
+    return Container().build_connector(
+        translator=translator,
+        transport=transport,
+        credentials=credentials,
+        validator=validator,
+        validate_contracts=validate_contracts,
+        software_name=software_name,
+        software_version=software_version,
+    )
