@@ -16,11 +16,11 @@ from .core.domain.provider import DEFAULT_PROVIDER_POLICIES, ProviderId, Provide
 __version__ = "0.2.0"
 
 __all__ = [
-    "DEFAULT_PROVIDER_POLICIES",
     "AsyncEdConnector",
     "ConnectorError",
     "ConnectorTimeoutError",
     "ConnectorValidationError",
+    "DEFAULT_PROVIDER_POLICIES",
     "EdConnector",
     "JsonSchemaValidatorAdapter",
     "OAuthRefreshCredentialAdapter",
