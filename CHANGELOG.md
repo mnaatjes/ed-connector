@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-30
+
+### Added
+
+- Added `tests/architecture/test_facade_invariants.py` (`FAC-01`, `FAC-03`, `FAC-10`, `#4`).
+
+### Changed
+
+- Sorted `ed_connector.__all__` alphabetically (`FAC-01`, `#4`).
+- Bumped `ed-translator` (`v0.5.1`) and `ed-transport` (`v0.3.1`) (`#4`).
+
+### Removed
+
+- Deleted unused `src/ed_connector/adapters/driving/cli_health.py` stub and `Container.build_cli_health_adapter()` (`FAC-10`, `#4`).
+
 ## [0.2.0] - 2026-12-21
 
 ### Added
