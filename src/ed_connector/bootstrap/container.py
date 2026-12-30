@@ -12,7 +12,6 @@ from ..adapters.driven.fleet_adapters import (
 )
 from ..adapters.driven.system_probe import OsSystemProbeAdapter
 from ..adapters.driving.async_connector import AsyncEdConnector
-from ..adapters.driving.cli_health import CliHealthAdapter
 from ..adapters.driving.connector import EdConnector
 from ..core.domain.envelope import EnvelopeBuilder
 from ..core.ports.driven.connector_ports import (
@@ -63,11 +62,6 @@ class Container:
         use_case = CheckHealthUseCase(probe=probe, service_name=self.service_name)
         assert isinstance(use_case, GetHealthPort), "Use case must satisfy GetHealthPort"
         return use_case
-
-    def build_cli_health_adapter(self) -> CliHealthAdapter:
-        """Instantiates driving adapter with injected use case."""
-        use_case = self.build_health_use_case()
-        return CliHealthAdapter(health_service=use_case)
 
     def build_connector(
         self,
