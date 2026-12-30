@@ -1,6 +1,6 @@
 [project]
 name = "ed-connector"
-version = "0.2.1"
+version = "0.2.2"
 description = "Third-party Elite Dangerous API orchestration and connector client built on ed-translator and ed-transport"
 readme = "README.md"
 requires-python = ">=3.13"
@@ -46,7 +46,7 @@ testpaths = ["tests"]
 pythonpath = ["."]
 
 [tool.bumpversion]
-current_version = "0.2.1"
+current_version = "0.2.2"
 commit = true
 tag = true
 tag_name = "v{new_version}"
