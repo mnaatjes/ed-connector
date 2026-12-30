@@ -70,3 +70,6 @@ replace = "## [Unreleased]\n\n## [{new_version}] - {now:%Y-%m-%d}"
 dev = [
     "bump-my-version>=1.8.8",
 ]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ed_connector"]
