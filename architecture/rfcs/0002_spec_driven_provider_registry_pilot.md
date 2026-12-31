@@ -40,17 +40,33 @@ Because adding a new third-party provider or endpoint currently requires editing
 1. **Provider Level (`providers.<provider_id>`):** Owns shared transport, rate-limit, retry, and authentication policy (`base_url`, `requests_per_second`, `burst_capacity`, `max_retries`, `default_timeout`, `auth_mode`, `async_poll_path`), because `EdTransportAdapter` shares one rate-limited `TransportClient` and credential set per `ProviderId`.
 2. **Endpoint Level (`endpoints.<endpoint_id>`):** Owns discrete endpoint routing and protocol traits (`path`, `method`, `envelope_kind`, `schema_ref`, `async_job`, `supports_spool`), avoiding duplicated base URLs/rate limits while capturing per-endpoint differences.
 
-### 2.2 Third-Party API Behavioral Variance Matrix
+### 2.2 Third-Party API Archetypes & Behavioral Variance
 
-Investigating `ed-connector` and `ed-translator` reveals five distinct wire/protocol behaviors across the Elite Dangerous ecosystem that `rules/providers.yaml` MUST model explicitly:
+Investigating `ed-connector` and `ed-translator` reveals five distinct API archetypes across the Elite Dangerous ecosystem. Declaring `archetype` on each provider in `rules/providers.yaml` auto-configures `auth_mode`, `envelope_kind`, `async_poll_path`, and `supports_spool` defaults:
 
-| Provider | Auth Mode (`auth_mode`) | Wire Envelope (`envelope_kind`) | Query / Dispatch Protocol | Spooling |
-| :--- | :--- | :--- | :--- | :---: |
-| **`eddn`** | `none` (software header only) | `eddn_v1` (`$schemaRef`, `header`, `message`) | Outbound fire-and-forget `POST /upload/` | Yes |
-| **`inara`** | `body_api_key` (`header.APIkey` + `commanderName`) | `inara_v1` (`header`, `events[]`) | Single RPC `POST /inapi/v1/` | No |
-| **`spansh`** | `none` | `raw` | REST `GET`/`POST`; async jobs return `{"job": id}` polled via `GET /results/{job}` until `status != "queued"` | No |
-| **`edsm`** | `query_api_key` (optional key + commander) | `raw` | Query/form REST `GET`/`POST` endpoints | No |
-| **`capi`** | `bearer_oauth2` (`Authorization: Bearer ...`) | `raw` | Authenticated `GET` resource endpoints (`/profile`, `/market`, `/shipyard`, `/fleetcarrier`) | No |
+| Archetype (`archetype`) | Brief Description | Compliant APIs | Endpoint Decomposition & Target Specification |
+| :--- | :--- | :--- | :--- |
+| **`telemetry_sink`** | Outbound-only fire-and-forget `POST` with schema-tagged wire envelope (`$schemaRef`, `header`, `message`) and optional spooling; no API key. | **`eddn`** | Discrete schema-bound targets sharing `/upload/` (`journal`, `commodity`). Caller specifies `(provider="eddn", endpoint="journal")`. |
+| **`rpc_gateway`** | Single physical `POST` URL; API key and target operation live *inside* the JSON body (`header.APIkey` + `events[]`). | **`inara`** | One physical path (`/inapi/v1/`), decomposed into logical RPC endpoints (`inapi_v1` or `rpc_event_name`). Caller specifies `(provider="inara", endpoint="inapi_v1")` + event payload. |
+| **`async_job_rest`** | `POST` submits a job and returns `{"job": id}`; client polls `GET /results/{job_id}` until `status != "queued"`. | **`spansh`** | Per-resource paths (`/route`, `/trade/route`, `/system/{id64}`) sharing provider `async_poll_path`. Caller specifies `(provider="spansh", endpoint="route")` + query JSON. |
+| **`query_rest`** | Synchronous `GET`/`POST` REST endpoints with optional query/body API key + commander credentials. | **`edsm`** | Discrete versioned resource paths (`/api-v1/system`, `/api-commander-v1/get-ranks`). Caller specifies `(provider="edsm", endpoint="api_v1")` + params. |
+| **`oauth2_rest`** | Authenticated `GET` endpoints using `Authorization: Bearer <token>` HTTP headers. | **`capi`** | Per-resource `GET` paths (`/profile`, `/market`, `/shipyard`, `/fleetcarrier`). Caller specifies `(provider="capi", endpoint="profile")`. |
+
+### 2.3 Guided CLI Onboarding Workflow (`add-provider` / `add-endpoint`)
+
+To eliminate guesswork and repetitive YAML authoring, `ed-connector-compile` provides guided subcommands (`add-provider` and `add-endpoint`) driven by `archetype` presets:
+
+```mermaid
+flowchart TD
+    S["Start: Add Provider or Endpoint"] --> Q1{"Existing provider in rules/providers.yaml?"}
+    Q1 -->|"Yes (e.g. inara, spansh)"| EP["ed-connector-compile add-endpoint"]
+    EP --> INH["Inherit archetype, base_url, rate_limit, auth_mode, envelope_kind"]
+    INH --> P1["Prompt only: endpoint_id, path, method (+ schema_ref if telemetry_sink)"]
+    Q1 -->|"No (new provider)"| PR["ed-connector-compile add-provider"]
+    PR --> P2["Select 1 of 5 archetypes -> auto-fill auth_mode, envelope_kind, spool/poll defaults"]
+    P2 --> P1
+    P1 --> W["Write rules/providers.yaml -> gate.py validate -> build -> check"]
+```
 
 ---
 
@@ -63,20 +79,20 @@ ed-connector/
 │   ├── uv_invariants.yml                   # UV-01..UV-13 (including built-wheel inspection)
 │   └── sdd_invariants.yml                  # ENF-SDD-01..ENF-SDD-12 + ed-connector-compile check
 ├── rules/
-│   └── providers.yaml                      # Two-level Provider + Endpoint declarative spec
+│   └── providers.yaml                      # Two-level Provider (archetype) + Endpoint spec
 ├── tools/
 │   └── ed-connector-compiler/              # uv workspace member (excluded from .whl)
 │       ├── pyproject.toml                  # CLI entrypoint: ed-connector-compile
 │       ├── src/ed_connector_compiler/
-│       │   ├── cli.py                      # RFC 0031 compliant: build, check, status (--json, -V)
-│       │   ├── gate.py                     # Validates providers, endpoints, auth_mode, envelope_kind
+│       │   ├── cli.py                      # RFC 0031: build, check, status, add-provider, add-endpoint
+│       │   ├── gate.py                     # Validates archetypes, providers, endpoints, schema_ref
 │       │   └── synthesizer.py              # Emits _generated/providers.py + supported_providers.md
 │       └── tests/
 │           └── test_compiler.py
 ├── src/ed_connector/
 │   ├── _generated/
 │   │   ├── __init__.py                     # GENERATED BY banner
-│   │   └── providers.py                    # ProviderId, AuthMode, EnvelopeKind, PROVIDER_SPECS, ENDPOINT_SPECS
+│   │   └── providers.py                    # ProviderId, ApiArchetype, AuthMode, EnvelopeKind, SPECS
 │   └── core/
 │       ├── domain/{provider,envelope}.py   # Composes _generated/providers.py (no hardcoded if/elif)
 │       └── use_cases/orchestrate.py        # Drives auth headers, paths, & async polling from specs
@@ -93,36 +109,34 @@ ed-connector/
 ```yaml
 providers:
   eddn:
+    archetype: telemetry_sink
     base_url: "https://eddn.edcd.io:4430"
     requests_per_second: 2.0
     burst_capacity: 5
     max_retries: 3
     default_timeout: 30.0
-    auth_mode: none
     endpoints:
       journal:
         path: "/upload/"
         method: POST
-        envelope_kind: eddn_v1
         schema_ref: "https://eddn.edcd.io/schemas/journal/1"
         supports_spool: true
   spansh:
+    archetype: async_job_rest
     base_url: "https://spansh.co.uk/api"
     requests_per_second: 1.0
     burst_capacity: 3
     max_retries: 3
     default_timeout: 30.0
-    auth_mode: none
     async_poll_path: "/results/{job_id}"
     endpoints:
       route:
         path: "/route"
         method: POST
-        envelope_kind: raw
         async_job: true
 ```
 
-`gate.py` validates every provider and endpoint before synthesis (`base_url` scheme, positive `requests_per_second`/`default_timeout`, `burst_capacity >= 1`, `auth_mode` in allowed enum, `envelope_kind` in allowed enum, `schema_ref` required for `eddn_v1`, `async_poll_path` required if any endpoint sets `async_job: true`).
+`gate.py` validates every provider and endpoint before synthesis (`archetype` in the 5 allowed archetypes, `base_url` scheme, positive `requests_per_second`/`default_timeout`, `burst_capacity >= 1`, `schema_ref` required for `telemetry_sink`, `async_poll_path` required for `async_job_rest`).
 
 ---
 
