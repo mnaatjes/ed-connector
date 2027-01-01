@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2027-01-01
+
+### Changed
+
+- Hardened local Spec-Driven Development invariant tests in `tests/architecture/test_sdd_invariants.py` to enforce `ENF-SDD-02`, `ENF-SDD-03`, `ENF-SDD-04`, `ENF-SDD-08` (offline `ed-connector-compile check`), and `ENF-SDD-09` (`#15`).
+
 ## [0.3.0] - 2027-01-01
 
 ### Added

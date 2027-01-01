@@ -13,7 +13,7 @@ from .core.domain.exceptions import (
 )
 from .core.domain.provider import DEFAULT_PROVIDER_POLICIES, ProviderId, ProviderPolicy
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 
 __all__ = [
     "AsyncEdConnector",
