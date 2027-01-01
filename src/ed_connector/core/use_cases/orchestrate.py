@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from typing import Any
 
+from ..._generated.providers import PROVIDER_SPECS
 from ..domain.envelope import EnvelopeBuilder
 from ..domain.exceptions import ConnectorTimeoutError
-from ..domain.provider import ProviderId, resolve_provider_policy
+from ..domain.provider import resolve_provider_policy
 from ..ports.driven.connector_ports import (
     CredentialStorePort,
     RemoteTransportPort,
@@ -121,9 +122,11 @@ class GetProviderQueryUseCase:
                 timeout=policy.default_timeout,
             )
 
-        if poll and policy.provider is ProviderId.SPANSH and isinstance(raw.get("job"), str):
+        spec = PROVIDER_SPECS.get(policy.provider.value)
+        if poll and spec is not None and spec.async_poll_path and isinstance(raw.get("job"), str):
             job_id = raw["job"]
-            poll_url = f"{policy.base_url.rstrip('/')}/results/{job_id}"
+            poll_path = spec.async_poll_path.format(job_id=job_id)
+            poll_url = f"{policy.base_url.rstrip('/')}/{poll_path.lstrip('/')}"
             completed = False
             for _ in range(self._max_poll_attempts):
                 raw = self._transport.get(
@@ -136,7 +139,8 @@ class GetProviderQueryUseCase:
                     break
             if not completed:
                 raise ConnectorTimeoutError(
-                    f"Spansh job {job_id!r} exceeded {self._max_poll_attempts} poll attempts"
+                    f"{policy.provider.value} job {job_id!r} "
+                    f"exceeded {self._max_poll_attempts} poll attempts"
                 )
 
         return self._translator.from_vendor(raw, policy.provider.value, endpoint)

@@ -1,0 +1,60 @@
+providers:
+  eddn:
+    archetype: telemetry_sink
+    base_url: "https://eddn.edcd.io:4430/upload/"
+    requests_per_second: 2.0
+    burst_capacity: 5
+    max_retries: 3
+    default_timeout: 30.0
+    endpoints:
+      journal:
+        path: "/upload/"
+        method: POST
+        schema_ref: "https://eddn.edcd.io/schemas/journal/1"
+        supports_spool: true
+  inara:
+    archetype: rpc_gateway
+    base_url: "https://inara.cz/inapi/v1/"
+    requests_per_second: 0.5
+    burst_capacity: 2
+    max_retries: 3
+    default_timeout: 30.0
+    endpoints:
+      inapi_v1:
+        path: "/inapi/v1/"
+        method: POST
+  spansh:
+    archetype: async_job_rest
+    base_url: "https://spansh.co.uk/api"
+    requests_per_second: 1.0
+    burst_capacity: 3
+    max_retries: 3
+    default_timeout: 30.0
+    async_poll_path: "/results/{job_id}"
+    endpoints:
+      route:
+        path: "/route"
+        method: POST
+        async_job: true
+  edsm:
+    archetype: query_rest
+    base_url: "https://www.edsm.net"
+    requests_per_second: 1.0
+    burst_capacity: 3
+    max_retries: 3
+    default_timeout: 30.0
+    endpoints:
+      api_v1:
+        path: "/api-v1/system"
+        method: GET
+  capi:
+    archetype: oauth2_rest
+    base_url: "https://companion.orerve.net"
+    requests_per_second: 0.5
+    burst_capacity: 2
+    max_retries: 3
+    default_timeout: 30.0
+    endpoints:
+      profile:
+        path: "/profile"
+        method: GET
