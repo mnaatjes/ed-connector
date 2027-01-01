@@ -11,8 +11,8 @@ last_updated_at: "2027-01-01"
 
 | Provider | Archetype | Auth Mode | Base URL | RPS | Burst | Endpoints |
 | :--- | :--- | :--- | :--- | ---: | ---: | :--- |
-| `capi` | `oauth2_rest` | `bearer_oauth2` | `https://companion.orerve.net` | 0.5 | 2 | `profile` (GET `/profile`) |
-| `eddn` | `telemetry_sink` | `none` | `https://eddn.edcd.io:4430/upload/` | 2 | 5 | `journal` (POST `/upload/`) |
-| `edsm` | `query_rest` | `query_api_key` | `https://www.edsm.net` | 1 | 3 | `api_v1` (GET `/api-v1/system`) |
+| `capi` | `oauth2_rest` | `bearer_oauth2` | `https://companion.orerve.net` | 0.5 | 2 | `fleetcarrier` (GET `/fleetcarrier`), `market` (GET `/market`), `profile` (GET `/profile`), `shipyard` (GET `/shipyard`) |
+| `eddn` | `telemetry_sink` | `none` | `https://eddn.edcd.io:4430/upload/` | 2 | 5 | `commodity` (POST `/upload/`), `fssbodysignals` (POST `/upload/`), `fssdiscoveryscan` (POST `/upload/`), `journal` (POST `/upload/`), `navroute` (POST `/upload/`), `outfitting` (POST `/upload/`), `shipyard` (POST `/upload/`) |
+| `edsm` | `query_rest` | `query_api_key` | `https://www.edsm.net` | 1 | 3 | `api_commander_v1_get_ranks` (GET `/api-commander-v1/get-ranks`), `api_logs_v1_get_logs` (GET `/api-logs-v1/get-logs`), `api_v1` (GET `/api-v1/system`) |
 | `inara` | `rpc_gateway` | `body_api_key` | `https://inara.cz/inapi/v1/` | 0.5 | 2 | `inapi_v1` (POST `/inapi/v1/`) |
 | `spansh` | `async_job_rest` | `none` | `https://spansh.co.uk/api` | 1 | 3 | `route` (POST `/route`) |
