@@ -83,3 +83,30 @@ Each `archetype` deterministically supplies the following defaults (all overrida
 ### 4.3 Clean-Room Verification Against Legacy Code
 
 When bootstrapping the initial 5 providers (`eddn`, `inara`, `spansh`, `edsm`, `capi`), `rules/providers.yaml` MUST be populated from upstream specs (`ed-translator/schemas/` + official API docs) and diffed against legacy `provider.py` / `envelope.py` / `orchestrate.py` to catch stale URLs or rate limits before switching runtime code to `_generated/providers.py`.
+
+---
+
+## 5. Directory Topology of Affected Files
+
+```text
+ed-connector/
+├── docs/
+│   └── how-to/
+│       └── add_provider_or_endpoint.md     # Diataxis user guide (seed gathering + CLI usage)
+├── rules/
+│   └── providers.yaml                      # Target HitL-locked provider & endpoint registry
+└── tools/
+    └── ed-connector-compiler/              # uv workspace package (excluded from .whl)
+        ├── pyproject.toml                  # Declares `ed-connector-compile` CLI entrypoint
+        ├── src/
+        │   └── ed_connector_compiler/
+        │       ├── __init__.py
+        │       ├── presets.py              # ARCHETYPE_PRESETS mapping (5 API archetypes)
+        │       ├── discovery.py            # OpenAPI / JSON Schema parser & non-destructive YAML merger
+        │       ├── gate.py                 # Validates rules/providers.yaml schema & archetype invariants
+        │       ├── synthesizer.py          # Renders _generated/providers.py + supported_providers.md
+        │       └── cli.py                  # Guided CLI: import-spec, add-provider, add-endpoint, build, check, status
+        └── tests/
+            ├── test_discovery_and_cli.py   # Offline tests for presets, import-spec, add-provider, add-endpoint (--dry-run)
+            └── test_compiler.py            # Tests gate.py validation, synthesizer determinism, and check drift mode
+```
