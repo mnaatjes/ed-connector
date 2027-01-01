@@ -12,6 +12,36 @@ providers:
         method: POST
         schema_ref: "https://eddn.edcd.io/schemas/journal/1"
         supports_spool: true
+      commodity:
+        path: "/upload/"
+        method: POST
+        schema_ref: "https://eddn.edcd.io/schemas/commodity/3"
+        supports_spool: true
+      outfitting:
+        path: "/upload/"
+        method: POST
+        schema_ref: "https://eddn.edcd.io/schemas/outfitting/2"
+        supports_spool: true
+      shipyard:
+        path: "/upload/"
+        method: POST
+        schema_ref: "https://eddn.edcd.io/schemas/shipyard/2"
+        supports_spool: true
+      navroute:
+        path: "/upload/"
+        method: POST
+        schema_ref: "https://eddn.edcd.io/schemas/navroute/1"
+        supports_spool: true
+      fssdiscoveryscan:
+        path: "/upload/"
+        method: POST
+        schema_ref: "https://eddn.edcd.io/schemas/fssdiscoveryscan/1"
+        supports_spool: true
+      fssbodysignals:
+        path: "/upload/"
+        method: POST
+        schema_ref: "https://eddn.edcd.io/schemas/fssbodysignals/1"
+        supports_spool: true
   inara:
     archetype: rpc_gateway
     base_url: "https://inara.cz/inapi/v1/"
@@ -47,6 +77,12 @@ providers:
       api_v1:
         path: "/api-v1/system"
         method: GET
+      api_commander_v1_get_ranks:
+        path: "/api-commander-v1/get-ranks"
+        method: GET
+      api_logs_v1_get_logs:
+        path: "/api-logs-v1/get-logs"
+        method: GET
   capi:
     archetype: oauth2_rest
     base_url: "https://companion.orerve.net"
@@ -57,4 +93,13 @@ providers:
     endpoints:
       profile:
         path: "/profile"
+        method: GET
+      market:
+        path: "/market"
+        method: GET
+      shipyard:
+        path: "/shipyard"
+        method: GET
+      fleetcarrier:
+        path: "/fleetcarrier"
         method: GET
