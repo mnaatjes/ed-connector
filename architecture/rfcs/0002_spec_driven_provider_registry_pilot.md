@@ -52,22 +52,6 @@ Investigating `ed-connector` and `ed-translator` reveals five distinct API arche
 | **`query_rest`** | Synchronous `GET`/`POST` REST endpoints with optional query/body API key + commander credentials. | **`edsm`** | Discrete versioned resource paths (`/api-v1/system`, `/api-commander-v1/get-ranks`). Caller specifies `(provider="edsm", endpoint="api_v1")` + params. |
 | **`oauth2_rest`** | Authenticated `GET` endpoints using `Authorization: Bearer <token>` HTTP headers. | **`capi`** | Per-resource `GET` paths (`/profile`, `/market`, `/shipyard`, `/fleetcarrier`). Caller specifies `(provider="capi", endpoint="profile")`. |
 
-### 2.3 Guided CLI Onboarding Workflow (`add-provider` / `add-endpoint`)
-
-To eliminate guesswork and repetitive YAML authoring, `ed-connector-compile` provides guided subcommands (`add-provider` and `add-endpoint`) driven by `archetype` presets:
-
-```mermaid
-flowchart TD
-    S["Start: Add Provider or Endpoint"] --> Q1{"Existing provider in rules/providers.yaml?"}
-    Q1 -->|"Yes (e.g. inara, spansh)"| EP["ed-connector-compile add-endpoint"]
-    EP --> INH["Inherit archetype, base_url, rate_limit, auth_mode, envelope_kind"]
-    INH --> P1["Prompt only: endpoint_id, path, method (+ schema_ref if telemetry_sink)"]
-    Q1 -->|"No (new provider)"| PR["ed-connector-compile add-provider"]
-    PR --> P2["Select 1 of 5 archetypes -> auto-fill auth_mode, envelope_kind, spool/poll defaults"]
-    P2 --> P1
-    P1 --> W["Write rules/providers.yaml -> gate.py validate -> build -> check"]
-```
-
 ---
 
 ## 3. Target Topology & Declarative Spec (`rules/providers.yaml`)
@@ -84,7 +68,7 @@ ed-connector/
 │   └── ed-connector-compiler/              # uv workspace member (excluded from .whl)
 │       ├── pyproject.toml                  # CLI entrypoint: ed-connector-compile
 │       ├── src/ed_connector_compiler/
-│       │   ├── cli.py                      # RFC 0031: build, check, status, add-provider, add-endpoint
+│       │   ├── cli.py                      # RFC 0031: build, check, status
 │       │   ├── gate.py                     # Validates archetypes, providers, endpoints, schema_ref
 │       │   └── synthesizer.py              # Emits _generated/providers.py + supported_providers.md
 │       └── tests/
