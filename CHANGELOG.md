@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Implemented Pattern A Spec-Driven provider & endpoint registry pipeline (`rules/providers.yaml`, `tools/ed-connector-compiler/`, `src/ed_connector/_generated/providers.py`, `docs/reference/derived/supported_providers.md`, `#11`).
+- Added PEP 561 `src/ed_connector/py.typed` marker and extended `EDDN` (`commodity`, `outfitting`, `shipyard`, `navroute`, `fssdiscoveryscan`, `fssbodysignals`), `EDSM`, and `CAPI` endpoints (`#12`).
+- Added Diátaxis guide (`docs/how-to/compile_provider_registry.md`), `RFC 0002` ([0002_spec_driven_provider_registry_pilot.md](architecture/rfcs/0002_spec_driven_provider_registry_pilot.md), [0002_oauth2_pkce_and_extended_provider_gaps.md](architecture/rfcs/0002_oauth2_pkce_and_extended_provider_gaps.md)), and SDD/wheel architecture gates (`tests/architecture/test_sdd_invariants.py`, `tests/architecture/test_wheel_isolation.py`, `.github/workflows/sdd_invariants.yml`, `#8`, `#11`).
+
+### Changed
+
+- Refactored `provider.py`, `envelope.py`, and `orchestrate.py` to compose from `src/ed_connector/_generated/providers.py` (`#11`).
+
 ## [0.2.2] - 2026-12-30
 
 ## [0.2.1] - 2026-12-30
