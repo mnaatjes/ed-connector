@@ -21,3 +21,6 @@ dist/
 # IDEs
 .vscode/
 .idea/
+
+# Local SDD scratch & audit outputs
+.local/

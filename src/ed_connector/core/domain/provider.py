@@ -3,19 +3,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import StrEnum
 
+from ..._generated.providers import PROVIDER_SPECS, AuthMode, ProviderId
 from .exceptions import DomainValidationError, UnknownProviderError
-
-
-class ProviderId(StrEnum):
-    """Canonical identifiers for supported third-party Elite Dangerous providers."""
-
-    EDDN = "eddn"
-    INARA = "inara"
-    SPANSH = "spansh"
-    EDSM = "edsm"
-    CAPI = "capi"
 
 
 @dataclass(frozen=True)
@@ -42,44 +32,16 @@ class ProviderPolicy:
 
 
 DEFAULT_PROVIDER_POLICIES: dict[ProviderId, ProviderPolicy] = {
-    ProviderId.EDDN: ProviderPolicy(
-        provider=ProviderId.EDDN,
-        base_url="https://eddn.edcd.io:4430/upload/",
-        requests_per_second=2.0,
-        burst_capacity=5,
-        max_retries=3,
-    ),
-    ProviderId.INARA: ProviderPolicy(
-        provider=ProviderId.INARA,
-        base_url="https://inara.cz/inapi/v1/",
-        requests_per_second=0.5,
-        burst_capacity=2,
-        max_retries=3,
-        requires_auth=True,
-    ),
-    ProviderId.SPANSH: ProviderPolicy(
-        provider=ProviderId.SPANSH,
-        base_url="https://spansh.co.uk/api",
-        requests_per_second=1.0,
-        burst_capacity=3,
-        max_retries=3,
-    ),
-    ProviderId.EDSM: ProviderPolicy(
-        provider=ProviderId.EDSM,
-        base_url="https://www.edsm.net",
-        requests_per_second=1.0,
-        burst_capacity=3,
-        max_retries=3,
-        requires_auth=True,
-    ),
-    ProviderId.CAPI: ProviderPolicy(
-        provider=ProviderId.CAPI,
-        base_url="https://companion.orerve.net",
-        requests_per_second=0.5,
-        burst_capacity=2,
-        max_retries=3,
-        requires_auth=True,
-    ),
+    ProviderId(pid): ProviderPolicy(
+        provider=ProviderId(pid),
+        base_url=spec.base_url,
+        requests_per_second=spec.requests_per_second,
+        burst_capacity=spec.burst_capacity,
+        max_retries=spec.max_retries,
+        default_timeout=spec.default_timeout,
+        requires_auth=spec.auth_mode is not AuthMode.NONE,
+    )
+    for pid, spec in PROVIDER_SPECS.items()
 }
 
 

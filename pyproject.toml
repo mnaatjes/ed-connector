@@ -29,6 +29,7 @@ dev = [
 "mypy>=1.13.0",
 "pre-commit>=4.0.0",
 "jsonschema>=4.23.0",
+"types-PyYAML>=6.0",
 ]
 validation = [
 "jsonschema>=4.23.0",
@@ -73,3 +74,6 @@ dev = [
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/ed_connector"]
+
+[tool.uv.workspace]
+members = ["tools/*"]

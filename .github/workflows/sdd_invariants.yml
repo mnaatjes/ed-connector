@@ -1,0 +1,19 @@
+name: SDD Invariants
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  sdd-invariants:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - name: Sync uv workspace (locked)
+        run: uv sync --all-extras --all-packages --locked
+      - name: Verify generated artifacts are in sync (ENF-SDD-09)
+        run: uv run ed-connector-compile check
+      - name: Run SDD & wheel isolation tests
+        run: uv run pytest tests/architecture/test_sdd_invariants.py tests/architecture/test_wheel_isolation.py
