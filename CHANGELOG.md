@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2027-01-01
+
 ### Added
 
 - Implemented Pattern A Spec-Driven provider & endpoint registry pipeline (`rules/providers.yaml`, `tools/ed-connector-compiler/`, `src/ed_connector/_generated/providers.py`, `docs/reference/derived/supported_providers.md`, `#11`).
