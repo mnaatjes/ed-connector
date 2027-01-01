@@ -49,21 +49,37 @@ flowchart TD
 
 ---
 
-## 3. Clean-Room Bootstrap & CLI Commands
+## 3. Archetype Presets & Derivation Specification
 
-### 3.1 `ed-connector-compile import-spec`
+### 3.1 Archetype Preset Mapping (`ARCHETYPE_PRESETS`)
 
-* **Inputs:** `--provider <id> --archetype <archetype> --spec <path-or-url> [--endpoint <id>]`
+Each `archetype` deterministically supplies the following defaults (all overridable via HitL edits in `rules/providers.yaml`):
+
+| `archetype` | `auth_mode` | `envelope_kind` | `supports_spool` | `async_poll_path` | Default Rate / Retry |
+| :--- | :--- | :--- | :---: | :--- | :--- |
+| **`telemetry_sink`** | `none` | `eddn_v1` | `true` | `null` | `2.0 req/s`, burst `5`, retries `3`, timeout `30.0s` |
+| **`rpc_gateway`** | `body_api_key` | `inara_v1` | `false` | `null` | `0.5 req/s`, burst `2`, retries `3`, timeout `30.0s` |
+| **`async_job_rest`** | `none` | `raw` | `false` | `"/results/{job_id}"` | `1.0 req/s`, burst `3`, retries `3`, timeout `30.0s` |
+| **`query_rest`** | `query_api_key` | `raw` | `false` | `null` | `1.0 req/s`, burst `3`, retries `3`, timeout `30.0s` |
+| **`oauth2_rest`** | `bearer_oauth2` | `raw` | `false` | `null` | `0.5 req/s`, burst `2`, retries `3`, timeout `30.0s` |
+
+---
+
+## 4. Clean-Room Bootstrap & CLI Commands
+
+### 4.1 `ed-connector-compile import-spec`
+
+* **Inputs:** `--provider <id> --archetype <archetype> --spec <path-or-url> [--endpoint <id>] [--dry-run] [--json]`
 * **Behavior:**
-  1. **OpenAPI (`openapi.json` / `.yaml`):** Reads `servers[0].url` (or `spec_url` origin) for `base_url`, iterates `paths` + HTTP verbs (`GET`, `POST`), and proposes endpoint entries under `providers.<id>.endpoints`.
-  2. **JSON Schema (`*.json`):** Reads `$id` for `schema_ref` and proposes a `telemetry_sink` endpoint entry.
-  3. **Merge & Defaults:** Applies `archetype` preset defaults without overwriting any existing HitL-locked `requests_per_second` or `burst_capacity` values in `rules/providers.yaml`.
+  1. **OpenAPI (`openapi.json` / `.yaml`):** Reads `servers[0].url` (or `spec_url` origin) for `base_url`; filters `paths` to `GET` and `POST` operations; derives deterministic `endpoint_id` from `operationId` (normalized to `snake_case`) or fallback `f"{method.lower()}_{slug}"` (stripping `{}` params and replacing non-alphanumerics with `_`).
+  2. **JSON Schema (`*.json`):** Reads `$id` for `schema_ref` and proposes a `telemetry_sink` endpoint entry (`--endpoint` required if `$id` filename is ambiguous).
+  3. **Non-Destructive Merge:** Applies `ARCHETYPE_PRESETS` without overwriting any existing HitL-locked `requests_per_second`, `burst_capacity`, or custom overrides in `rules/providers.yaml`. Under `--dry-run`, prints the proposed YAML diff without writing.
 
-### 3.2 `ed-connector-compile add-provider` & `add-endpoint`
+### 4.2 `ed-connector-compile add-provider` & `add-endpoint`
 
-* **`add-provider`:** Prompts only for `provider_id`, `archetype`, `base_url`, `docs_url`, and `requests_per_second` (default `1.0`), auto-populating all archetype-implied fields.
-* **`add-endpoint`:** Reads the parent provider's `archetype` from `rules/providers.yaml`, skips all provider-level prompts, and asks only for `endpoint_id`, `path`, `method`, and (for `telemetry_sink`) `schema_ref`.
+* **`add-provider`:** Supports both interactive prompts and non-interactive flags (`--provider`, `--archetype`, `--base-url`, `--docs-url`, `--rps`, `--burst`, `--dry-run`, `--json`) for offline `pytest` testing. Validates `base_url` scheme (`http://` or `https://`) and `rps > 0`.
+* **`add-endpoint`:** Reads the parent provider's `archetype` from `rules/providers.yaml`, skips all provider-level prompts, and accepts/prompts only `--provider`, `--endpoint`, `--path`, `--method` (`GET`/`POST`), and (for `telemetry_sink`) `--schema-ref`, plus `--dry-run` and `--json`.
 
-### 3.3 Clean-Room Verification Against Legacy Code
+### 4.3 Clean-Room Verification Against Legacy Code
 
 When bootstrapping the initial 5 providers (`eddn`, `inara`, `spansh`, `edsm`, `capi`), `rules/providers.yaml` MUST be populated from upstream specs (`ed-translator/schemas/` + official API docs) and diffed against legacy `provider.py` / `envelope.py` / `orchestrate.py` to catch stale URLs or rate limits before switching runtime code to `_generated/providers.py`.
